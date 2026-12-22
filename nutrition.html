@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Питание — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="nutrition">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div class="brand-text">
+          <span class="brand-title">ЗОЖ Трекер</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Дашборд</span>
+        </a>
+        <a class="nav-item" href="routine.html">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Режим</span>
+        </a>
+        <a class="nav-item active" href="nutrition.html">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Питание</span>
+        </a>
+        <a class="nav-item" href="workouts.html">
+          <span class="nav-icon" aria-hidden="true">💪</span>
+          <span class="nav-label">Тренировки</span>
+        </a>
+        <a class="nav-item" href="sleep.html">
+          <span class="nav-icon" aria-hidden="true">😴</span>
+          <span class="nav-label">Сон</span>
+        </a>
+        <a class="nav-item" href="progress.html">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Прогресс</span>
+        </a>
+        <a class="nav-item" href="settings.html">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span class="nav-label">Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <div class="today-badge" id="sidebar-date"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div id="sleep-reminder-banner" class="alert-banner warning hidden" role="alert">
+        <span>🌙 <strong>Пора спать!</strong> Сейчас уже поздно, а сон за сегодня ещё не отмечен.</span>
+        <a href="sleep.html" class="btn btn-sm btn-secondary">Отметить сон</a>
+      </div>
+
+      <section id="tab-nutrition" class="tab-panel active" aria-labelledby="heading-nutrition">
+        <header class="page-header">
+          <div>
+            <h1 id="heading-nutrition">Питание</h1>
+            <p class="subtitle">Дневник еды, баланс калорий и водный режим</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Сводка за день</h2>
+            <div class="calorie-summary">
+              <div class="calorie-numbers">
+                <span class="big-number" id="nutr-calories-eaten">0</span>
+                <span class="muted">/ <span id="nutr-calories-norm">2000</span> ккал</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill green" id="nutr-calories-bar" style="width: 0%"></div>
+              </div>
+              <div class="macros-summary" id="nutr-macros-summary">
+                <span>Белки: <strong id="nutr-protein">0</strong> г</span>
+                <span>Жиры: <strong id="nutr-fat">0</strong> г</span>
+                <span>Углеводы: <strong id="nutr-carbs">0</strong> г</span>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="water-tracker">
+              <div class="water-header">
+                <h3>💧 Вода: <span id="nutr-water-amount">0</span> / <span id="nutr-water-norm">2000</span> мл</h3>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill blue" id="nutr-water-bar" style="width: 0%"></div>
+              </div>
+              <div class="water-buttons">
+                <button type="button" class="btn btn-secondary btn-sm" data-water="250">+250 мл</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-water="500">+500 мл</button>
+                <button type="button" class="btn btn-outline btn-sm" id="reset-water-btn">Сброс</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Добавить приём пищи</h2>
+            <form id="meal-form" class="stacked-form" novalidate>
+              <div class="form-row">
+                <label>
+                  Время
+                  <input type="time" id="meal-time" required>
+                </label>
+                <label>
+                  Тип
+                  <select id="meal-type" required>
+                    <option value="breakfast">Завтрак</option>
+                    <option value="snack">Перекус</option>
+                    <option value="lunch">Обед</option>
+                    <option value="afternoon">Полдник</option>
+                    <option value="dinner">Ужин</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="grow-2">
+                  Название блюда
+                  <input type="text" id="meal-name" placeholder="Например: Овсянка с ягодами" maxlength="80" required>
+                </label>
+                <label>
+                  Порция (г)
+                  <input type="number" id="meal-portion" min="1" max="5000" value="200" required>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Калории (ккал) *
+                  <input type="number" id="meal-calories" min="0" max="10000" placeholder="320" required>
+                </label>
+                <label>
+                  Белки (г)
+                  <input type="number" id="meal-protein" min="0" max="500" step="0.1" placeholder="0">
+                </label>
+                <label>
+                  Жиры (г)
+                  <input type="number" id="meal-fat" min="0" max="500" step="0.1" placeholder="0">
+                </label>
+                <label>
+                  Углеводы (г)
+                  <input type="number" id="meal-carbs" min="0" max="500" step="0.1" placeholder="0">
+                </label>
+              </div>
+
+              <p class="form-error" id="meal-form-error"></p>
+              <button type="submit" class="btn btn-primary">Добавить в дневник</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Приёмы пищи за сегодня</h2>
+          <div id="meal-list" class="item-list"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>🥗 Справочник полезных продуктов</h2>
+            <p class="muted small-text">Нажмите на продукт, чтобы быстро подставить его в форму (на 100 г).</p>
+            <div id="healthy-foods-guide" class="food-guide"></div>
+          </div>
+
+          <div class="card restricted-card">
+            <h2>🚫 Ограниченные продукты</h2>
+            <p class="muted small-text">Эти продукты замедляют снижение веса — старайтесь их избегать:</p>
+            <ul class="restricted-list" id="restricted-foods-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

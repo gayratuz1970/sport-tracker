@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренировки — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="workouts">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div class="brand-text">
+          <span class="brand-title">ЗОЖ Трекер</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Дашборд</span>
+        </a>
+        <a class="nav-item" href="routine.html">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Режим</span>
+        </a>
+        <a class="nav-item" href="nutrition.html">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Питание</span>
+        </a>
+        <a class="nav-item active" href="workouts.html">
+          <span class="nav-icon" aria-hidden="true">💪</span>
+          <span class="nav-label">Тренировки</span>
+        </a>
+        <a class="nav-item" href="sleep.html">
+          <span class="nav-icon" aria-hidden="true">😴</span>
+          <span class="nav-label">Сон</span>
+        </a>
+        <a class="nav-item" href="progress.html">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Прогресс</span>
+        </a>
+        <a class="nav-item" href="settings.html">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span class="nav-label">Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <div class="today-badge" id="sidebar-date"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div id="sleep-reminder-banner" class="alert-banner warning hidden" role="alert">
+        <span>🌙 <strong>Пора спать!</strong> Сейчас уже поздно, а сон за сегодня ещё не отмечен.</span>
+        <a href="sleep.html" class="btn btn-sm btn-secondary">Отметить сон</a>
+      </div>
+
+      <section id="tab-workouts" class="tab-panel active" aria-labelledby="heading-workouts">
+        <header class="page-header">
+          <div>
+            <h1 id="heading-workouts">Тренировки</h1>
+            <p class="subtitle">План на неделю, учёт нагрузок и восстановление</p>
+          </div>
+          <div id="no-workout-badge" class="status-pill"></div>
+        </header>
+
+        <div id="no-workout-warning" class="alert-banner warning hidden" role="alert">
+          <span>⚠️ Вы не тренировались уже <strong id="days-without-workout">0</strong> дн. Небольшая разминка или прогулка помогут сохранить тонус!</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Добавить тренировку</h2>
+            <form id="workout-form" class="stacked-form" novalidate>
+              <div class="form-row">
+                <label>
+                  Дата
+                  <input type="date" id="workout-date" required>
+                </label>
+                <label>
+                  Тип тренировки
+                  <select id="workout-type" required>
+                    <option value="strength">Силовая</option>
+                    <option value="cardio">Кардио</option>
+                    <option value="hiit">HIIT</option>
+                    <option value="stretch">Растяжка</option>
+                    <option value="other">Другое</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Длительность (мин)
+                  <input type="number" id="workout-duration" min="1" max="600" value="45" required>
+                </label>
+                <label>
+                  Интенсивность
+                  <select id="workout-intensity" required>
+                    <option value="light">Лёгкая</option>
+                    <option value="medium" selected>Средняя</option>
+                    <option value="high">Высокая</option>
+                  </select>
+                </label>
+                <label>
+                  Потрачено ккал
+                  <input type="number" id="workout-calories" min="0" max="5000" value="300" required>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Самочувствие (1–5)
+                  <select id="workout-feeling">
+                    <option value="5">5 — Отлично</option>
+                    <option value="4" selected>4 — Хорошо</option>
+                    <option value="3">3 — Нормально</option>
+                    <option value="2">2 — Усталость</option>
+                    <option value="1">1 — Тяжело</option>
+                  </select>
+                </label>
+                <label class="grow-2">
+                  Заметки
+                  <input type="text" id="workout-notes" placeholder="Упражнения, веса, ощущения..." maxlength="140">
+                </label>
+              </div>
+
+              <p class="form-error" id="workout-form-error"></p>
+              <button type="submit" class="btn btn-primary">Сохранить тренировку</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Отдых и восстановление</h2>
+            <div class="timer-box">
+              <p class="timer-label">Таймер отдыха между подходами</p>
+              <div class="timer-display" id="rest-timer-display">01:00</div>
+              <div class="timer-presets">
+                <button type="button" class="btn btn-outline btn-sm" data-timer-sec="30">30 сек</button>
+                <button type="button" class="btn btn-outline btn-sm" data-timer-sec="60">60 сек</button>
+                <button type="button" class="btn btn-outline btn-sm" data-timer-sec="90">90 сек</button>
+              </div>
+              <div class="timer-controls">
+                <button type="button" class="btn btn-primary btn-sm" id="timer-start-btn">Старт</button>
+                <button type="button" class="btn btn-outline btn-sm" id="timer-pause-btn">Пауза</button>
+                <button type="button" class="btn btn-outline btn-sm" id="timer-reset-btn">Сброс</button>
+              </div>
+            </div>
+
+            <ul class="tips-list">
+              <li>😴 <strong>Сон 7–9 часов:</strong> мышцы восстанавливаются и жир сжигается во сне.</li>
+              <li>🧘 <strong>Растяжка после тренировки:</strong> 5–10 минут снижают крепатуру.</li>
+              <li>🍗 <strong>Белок после нагрузки:</strong> белковый приём пищи в течение 30–60 минут.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>План тренировок для похудения</h2>
+          <div class="table-wrap">
+            <table class="data-table" id="workout-plan-table">
+              <thead>
+                <tr>
+                  <th>День</th>
+                  <th>Тип тренировки</th>
+                  <th>Длительность</th>
+                  <th>Интенсивность</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>История тренировок</h2>
+          <div id="workout-list" class="item-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

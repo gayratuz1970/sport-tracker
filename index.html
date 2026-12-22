@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дашборд — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="dashboard">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div class="brand-text">
+          <span class="brand-title">ЗОЖ Трекер</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a class="nav-item active" href="index.html">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Дашборд</span>
+        </a>
+        <a class="nav-item" href="routine.html">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Режим</span>
+        </a>
+        <a class="nav-item" href="nutrition.html">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Питание</span>
+        </a>
+        <a class="nav-item" href="workouts.html">
+          <span class="nav-icon" aria-hidden="true">💪</span>
+          <span class="nav-label">Тренировки</span>
+        </a>
+        <a class="nav-item" href="sleep.html">
+          <span class="nav-icon" aria-hidden="true">😴</span>
+          <span class="nav-label">Сон</span>
+        </a>
+        <a class="nav-item" href="progress.html">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Прогресс</span>
+        </a>
+        <a class="nav-item" href="settings.html">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span class="nav-label">Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <div class="today-badge" id="sidebar-date"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div id="sleep-reminder-banner" class="alert-banner warning hidden" role="alert">
+        <span>🌙 <strong>Пора спать!</strong> Сейчас уже поздно, а сон за сегодня ещё не отмечен.</span>
+        <a href="sleep.html" class="btn btn-sm btn-secondary">Отметить сон</a>
+      </div>
+
+      <section id="tab-dashboard" class="tab-panel active" aria-labelledby="heading-dashboard">
+        <header class="page-header">
+          <div>
+            <h1 id="heading-dashboard">Дашборд</h1>
+            <p class="subtitle" id="dashboard-date-label"></p>
+          </div>
+          <div class="quick-actions">
+            <a href="nutrition.html" class="btn btn-primary btn-sm">+ Еда</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="quick-water-btn">+250 мл воды</button>
+            <a href="workouts.html" class="btn btn-outline btn-sm">+ Тренировка</a>
+            <a href="progress.html" class="btn btn-outline btn-sm">+ Вес</a>
+          </div>
+        </header>
+
+        <div class="quote-card card">
+          <div class="quote-content">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p id="daily-quote" class="quote-text"></p>
+          </div>
+          <button type="button" class="btn btn-icon" id="refresh-quote-btn" title="Другая цитата" aria-label="Показать другую цитату">↻</button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">🔥 Калории</span>
+              <span class="metric-value" id="dash-calories-text">0 / 2000 ккал</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill green" id="dash-calories-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-calories-hint">Осталось: 2000 ккал</p>
+          </article>
+
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">💧 Вода</span>
+              <span class="metric-value" id="dash-water-text">0 / 2000 мл</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill blue" id="dash-water-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-water-hint">Пейте воду равномерно в течение дня</p>
+          </article>
+
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">💪 Тренировка</span>
+              <span class="metric-badge" id="dash-workout-status">Нет</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill green" id="dash-workout-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-workout-hint">Сегодня ещё не отмечена</p>
+          </article>
+
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">😴 Сон</span>
+              <span class="metric-value" id="dash-sleep-text">— ч</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill blue" id="dash-sleep-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-sleep-hint">Норма: 7–9 часов</p>
+          </article>
+
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">⚖️ Текущий вес</span>
+              <span class="metric-value" id="dash-weight-text">— кг</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill green" id="dash-weight-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-weight-hint">Укажите вес в профиле или прогрессе</p>
+          </article>
+
+          <article class="card metric-card">
+            <div class="metric-header">
+              <span class="metric-title">✅ Привычки дня</span>
+              <span class="metric-value" id="dash-habits-text">0 / 8</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill green" id="dash-habits-bar" style="width: 0%"></div>
+            </div>
+            <p class="metric-hint" id="dash-habits-hint">Отмечайте пункты в разделе «Режим»</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

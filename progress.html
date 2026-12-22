@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Здоровье и прогресс — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="progress">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div class="brand-text">
+          <span class="brand-title">ЗОЖ Трекер</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Дашборд</span>
+        </a>
+        <a class="nav-item" href="routine.html">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Режим</span>
+        </a>
+        <a class="nav-item" href="nutrition.html">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Питание</span>
+        </a>
+        <a class="nav-item" href="workouts.html">
+          <span class="nav-icon" aria-hidden="true">💪</span>
+          <span class="nav-label">Тренировки</span>
+        </a>
+        <a class="nav-item" href="sleep.html">
+          <span class="nav-icon" aria-hidden="true">😴</span>
+          <span class="nav-label">Сон</span>
+        </a>
+        <a class="nav-item active" href="progress.html">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Прогресс</span>
+        </a>
+        <a class="nav-item" href="settings.html">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span class="nav-label">Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <div class="today-badge" id="sidebar-date"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div id="sleep-reminder-banner" class="alert-banner warning hidden" role="alert">
+        <span>🌙 <strong>Пора спать!</strong> Сейчас уже поздно, а сон за сегодня ещё не отмечен.</span>
+        <a href="sleep.html" class="btn btn-sm btn-secondary">Отметить сон</a>
+      </div>
+
+      <section id="tab-progress" class="tab-panel active" aria-labelledby="heading-progress">
+        <header class="page-header">
+          <div>
+            <h1 id="heading-progress">Здоровье и прогресс</h1>
+            <p class="subtitle">Динамика веса, ИМТ и замеры тела</p>
+          </div>
+        </header>
+
+        <div class="summary-grid compact">
+          <div class="card stat-box">
+            <span class="stat-label">Текущий вес</span>
+            <strong class="stat-value" id="prog-current-weight">— кг</strong>
+          </div>
+          <div class="card stat-box">
+            <span class="stat-label">Целевой вес</span>
+            <strong class="stat-value" id="prog-target-weight">— кг</strong>
+          </div>
+          <div class="card stat-box">
+            <span class="stat-label">Прогресс до цели</span>
+            <strong class="stat-value" id="prog-goal-percent">0%</strong>
+            <div class="progress-bar">
+              <div class="progress-fill green" id="prog-goal-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="card stat-box">
+            <span class="stat-label">ИМТ (Индекс массы тела)</span>
+            <strong class="stat-value" id="prog-bmi">—</strong>
+            <span class="muted small-text" id="prog-bmi-category">Заполните рост и вес</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Записать вес</h2>
+            <form id="weight-form" class="stacked-form" novalidate>
+              <div class="form-row">
+                <label>
+                  Дата
+                  <input type="date" id="weight-date" required>
+                </label>
+                <label>
+                  Вес (кг)
+                  <input type="number" id="weight-value" min="20" max="350" step="0.1" placeholder="85.0" required>
+                </label>
+              </div>
+              <p class="form-error" id="weight-form-error"></p>
+              <button type="submit" class="btn btn-primary">Сохранить вес</button>
+            </form>
+
+            <hr class="divider">
+
+            <h3>Замеры тела (опционально)</h3>
+            <form id="measurements-form" class="stacked-form" novalidate>
+              <div class="form-row">
+                <label>
+                  Талия (см)
+                  <input type="number" id="meas-waist" min="30" max="250" step="0.5" placeholder="85">
+                </label>
+                <label>
+                  Бёдра (см)
+                  <input type="number" id="meas-hips" min="30" max="250" step="0.5" placeholder="100">
+                </label>
+                <label>
+                  Грудь (см)
+                  <input type="number" id="meas-chest" min="30" max="250" step="0.5" placeholder="98">
+                </label>
+              </div>
+              <p class="form-error" id="measurements-form-error"></p>
+              <button type="submit" class="btn btn-outline">Сохранить замеры</button>
+            </form>
+            <div id="measurements-summary" class="muted small-text mt-8"></div>
+          </div>
+
+          <div class="card">
+            <h2>График веса (30 дней)</h2>
+            <div class="chart-container">
+              <canvas id="weight-chart" aria-label="График веса за последние 30 дней"></canvas>
+              <div id="weight-chart-empty" class="empty-state">
+                Добавьте минимум 2 измерения веса, чтобы увидеть график динамики.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>История взвешиваний</h2>
+          <div id="weight-history-list" class="item-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

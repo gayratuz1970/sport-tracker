@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сон — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="sleep">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div class="brand-text">
+          <span class="brand-title">ЗОЖ Трекер</span>
+          <span class="brand-sub">v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">Дашборд</span>
+        </a>
+        <a class="nav-item" href="routine.html">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Режим</span>
+        </a>
+        <a class="nav-item" href="nutrition.html">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span class="nav-label">Питание</span>
+        </a>
+        <a class="nav-item" href="workouts.html">
+          <span class="nav-icon" aria-hidden="true">💪</span>
+          <span class="nav-label">Тренировки</span>
+        </a>
+        <a class="nav-item active" href="sleep.html">
+          <span class="nav-icon" aria-hidden="true">😴</span>
+          <span class="nav-label">Сон</span>
+        </a>
+        <a class="nav-item" href="progress.html">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Прогресс</span>
+        </a>
+        <a class="nav-item" href="settings.html">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span class="nav-label">Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <div class="today-badge" id="sidebar-date"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <div id="sleep-reminder-banner" class="alert-banner warning hidden" role="alert">
+        <span>🌙 <strong>Пора спать!</strong> Сейчас уже поздно, а сон за сегодня ещё не отмечен.</span>
+        <a href="sleep.html" class="btn btn-sm btn-secondary">Отметить сон</a>
+      </div>
+
+      <section id="tab-sleep" class="tab-panel active" aria-labelledby="heading-sleep">
+        <header class="page-header">
+          <div>
+            <h1 id="heading-sleep">Сон</h1>
+            <p class="subtitle">Целевая норма: 7–9 часов качественного сна</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Запись сна</h2>
+            <form id="sleep-form" class="stacked-form" novalidate>
+              <div class="form-row">
+                <label>
+                  Дата пробуждения
+                  <input type="date" id="sleep-date" required>
+                </label>
+                <label>
+                  Отбой
+                  <input type="time" id="sleep-bedtime" value="23:00" required>
+                </label>
+                <label>
+                  Подъём
+                  <input type="time" id="sleep-wakeup" value="06:30" required>
+                </label>
+              </div>
+
+              <div class="sleep-preview">
+                <span>Длительность: <strong id="sleep-duration-preview">7 ч 30 мин</strong></span>
+                <span id="sleep-norm-badge" class="badge green">В норме</span>
+              </div>
+
+              <div class="form-group">
+                <span class="field-label">Качество сна:</span>
+                <div class="star-rating" id="sleep-stars" role="radiogroup" aria-label="Качество сна от 1 до 5">
+                  <button type="button" class="star-btn active" data-star="1" aria-label="1 звезда">★</button>
+                  <button type="button" class="star-btn active" data-star="2" aria-label="2 звезды">★</button>
+                  <button type="button" class="star-btn active" data-star="3" aria-label="3 звезды">★</button>
+                  <button type="button" class="star-btn active" data-star="4" aria-label="4 звезды">★</button>
+                  <button type="button" class="star-btn" data-star="5" aria-label="5 звёзд">★</button>
+                </div>
+              </div>
+
+              <p class="form-error" id="sleep-form-error"></p>
+              <button type="submit" class="btn btn-secondary">Сохранить сон</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Статистика за 7 дней</h2>
+            <div class="sleep-stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Средняя длительность</span>
+                <strong class="stat-value" id="sleep-avg-duration">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Среднее качество</span>
+                <strong class="stat-value" id="sleep-avg-quality">—</strong>
+              </div>
+            </div>
+            <div id="sleep-history-list" class="item-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
