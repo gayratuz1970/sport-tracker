@@ -59,7 +59,8 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
 }
 
 function buildSessionCookie(token, maxAgeSeconds = 7 * 24 * 60 * 60) {
-  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}${secure}`;
 }
 
 function readJsonBody(req) {
@@ -396,8 +397,16 @@ function handleStatic(req, res, pathname) {
   });
 }
 
+let dbInitPromise = null;
+function ensureDbInitialized() {
+  if (!dbInitPromise) {
+    dbInitPromise = db.initDb();
+  }
+  return dbInitPromise;
+}
+
 async function startServer() {
-  await db.initDb();
+  await ensureDbInitialized();
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -414,7 +423,14 @@ async function startServer() {
   });
 }
 
-startServer().catch(err => {
-  console.error('Ошибка запуска сервера:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  startServer().catch(err => {
+    console.error('Ошибка запуска сервера:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  handleApi,
+  ensureDbInitialized
+};
