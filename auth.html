@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход и регистрация — ЗОЖ Трекер</title>
+  <script>(function(){try{var t=localStorage.getItem('zozh_tracker_theme_v1');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="auth" class="auth-body">
+  <button type="button" class="btn btn-icon auth-theme-btn" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
+
+  <main class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="auth-brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div>
+          <h1>ЗОЖ Трекер</h1>
+          <p class="subtitle">Персональный трекер здоровья и веса</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Режим авторизации">
+        <button type="button" class="auth-tab active" data-auth-mode="login" role="tab" aria-selected="true">Вход</button>
+        <button type="button" class="auth-tab" data-auth-mode="register" role="tab" aria-selected="false">Регистрация</button>
+      </div>
+
+      <!-- Форма входа -->
+      <form id="login-form" class="stacked-form" novalidate>
+        <label>
+          Email
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <label>
+          Пароль
+          <input type="password" id="login-password" placeholder="Введите пароль" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="login-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+      </form>
+
+      <!-- Форма регистрации -->
+      <form id="register-form" class="stacked-form hidden" novalidate>
+        <label>
+          Имя
+          <input type="text" id="reg-name" placeholder="Как к вам обращаться" maxlength="60" autocomplete="name" required>
+        </label>
+        <label>
+          Email
+          <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <label>
+          Пароль (минимум 6 символов)
+          <input type="password" id="reg-password" placeholder="Придумайте пароль" autocomplete="new-password" required>
+        </label>
+        <label>
+          Повторите пароль
+          <input type="password" id="reg-password-confirm" placeholder="Повторите пароль" autocomplete="new-password" required>
+        </label>
+        <p class="form-error" id="register-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

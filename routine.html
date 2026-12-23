@@ -50,6 +50,13 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="user-card hidden" id="sidebar-user-card">
+          <div class="user-info">
+            <span class="user-name" id="current-user-name"></span>
+            <span class="user-email" id="current-user-email"></span>
+          </div>
+          <button type="button" class="btn btn-outline btn-logout" data-logout-btn>Выйти</button>
+        </div>
         <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Переключить тему">
           <span class="theme-icon" aria-hidden="true">🌙</span>
           <span class="theme-label">Тёмная тема</span>
@@ -59,6 +66,7 @@
     </aside>
 
     <main class="main-content">
+      <button type="button" class="btn btn-icon logout-mobile-btn hidden" data-logout-btn aria-label="Выйти" title="Выйти">🚪</button>
       <button type="button" class="btn btn-icon theme-toggle-mobile" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">🌙</button>
       <div id="toast-container" class="toast-container" aria-live="polite"></div>
 

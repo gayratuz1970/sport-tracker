@@ -1,0 +1,15 @@
+{
+  "name": "sport-tracker",
+  "version": "1.0.0",
+  "description": "ЗОЖ Трекер — веб-приложение для отслеживания режима дня, питания, тренировок, сна и веса",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

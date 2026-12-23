@@ -3,6 +3,44 @@
 
   const STORAGE_KEY = 'zozh_tracker_data_v1';
   const THEME_KEY = 'zozh_tracker_theme_v1';
+  const USE_API = window.location.protocol !== 'file:';
+  let currentUser = null;
+
+  function getStorageKey() {
+    return currentUser ? `${STORAGE_KEY}_u${currentUser.id}` : STORAGE_KEY;
+  }
+
+  async function apiRequest(method, url, body) {
+    if (!USE_API) return null;
+    try {
+      const options = {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin'
+      };
+      if (body !== undefined) {
+        options.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, options);
+      if (res.status === 401 && getCurrentPage() !== 'auth') {
+        window.location.replace('auth.html');
+        return null;
+      }
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  async function syncFromServer() {
+    const remote = await apiRequest('GET', '/api/state');
+    if (remote && remote.profile) {
+      state = normalizeState(remote);
+      saveState();
+      renderAll();
+    }
+  }
 
   const ACTIVITY_MULTIPLIERS = {
     sedentary: 1.2,
@@ -211,7 +249,7 @@
   function loadState() {
     const fallback = createDefaultState();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(getStorageKey());
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       return normalizeState(parsed);
@@ -279,7 +317,7 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
     } catch {
       showToast('Не удалось сохранить данные в localStorage', 'error');
     }
@@ -1048,12 +1086,14 @@
         state.habits[today] = arr;
         saveState();
         renderRoutine();
+        apiRequest('PUT', `/api/habits/logs/${encodeURIComponent(today)}`, { completed: arr });
       } else if (e.target.matches('[data-habit-time-idx]')) {
         const idx = Number(e.target.dataset.habitTimeIdx);
         if (/^\d{2}:\d{2}$/.test(e.target.value)) {
           state.habitItems[idx].time = e.target.value;
           saveState();
           renderRoutine();
+          apiRequest('PATCH', `/api/habits/items/${encodeURIComponent(state.habitItems[idx].id)}`, { time: e.target.value });
           showToast('Время привычки обновлено');
         }
       }
@@ -1073,6 +1113,7 @@
       }
       saveState();
       renderRoutine();
+      apiRequest('DELETE', `/api/habits/items/${encodeURIComponent(item.id)}`);
       showToast('Привычка удалена');
     });
 
@@ -1088,14 +1129,16 @@
         return;
       }
       errEl.textContent = '';
-      state.habitItems.push({
+      const newHabit = {
         id: `h_${Date.now()}`,
         time: timeInput.value || '09:00',
         title
-      });
+      };
+      state.habitItems.push(newHabit);
       titleInput.value = '';
       saveState();
       renderRoutine();
+      apiRequest('POST', '/api/habits/items', newHabit);
       showToast('Привычка добавлена');
     });
     }
@@ -1110,9 +1153,11 @@
 
     document.getElementById('reset-water-btn').addEventListener('click', () => {
       if (!confirm('Сбросить счётчик воды за сегодня?')) return;
-      state.water[getTodayKey()] = 0;
+      const today = getTodayKey();
+      state.water[today] = 0;
       saveState();
       renderNutrition();
+      apiRequest('PUT', `/api/water/${encodeURIComponent(today)}`, { amount: 0 });
       showToast('Счётчик воды сброшен');
     });
 
@@ -1140,7 +1185,7 @@
 
       const today = getTodayKey();
       if (!Array.isArray(state.meals[today])) state.meals[today] = [];
-      state.meals[today].push({
+      const newMeal = {
         time: time || getCurrentTimeInput(),
         type,
         name,
@@ -1149,7 +1194,8 @@
         protein: Number(protein.toFixed(1)),
         fat: Number(fat.toFixed(1)),
         carbs: Number(carbs.toFixed(1))
-      });
+      };
+      state.meals[today].push(newMeal);
 
       document.getElementById('meal-name').value = '';
       document.getElementById('meal-calories').value = '';
@@ -1159,6 +1205,12 @@
 
       saveState();
       renderNutrition();
+      apiRequest('POST', '/api/meals', { date: today, ...newMeal }).then(res => {
+        if (res && res.id) {
+          newMeal.id = res.id;
+          saveState();
+        }
+      });
       showToast('Приём пищи добавлен');
     });
 
@@ -1169,9 +1221,12 @@
       const idx = Number(delBtn.dataset.deleteMeal);
       const today = getTodayKey();
       if (Array.isArray(state.meals[today])) {
-        state.meals[today].splice(idx, 1);
+        const [removed] = state.meals[today].splice(idx, 1);
         saveState();
         renderNutrition();
+        if (removed && removed.id) {
+          apiRequest('DELETE', `/api/meals/${encodeURIComponent(removed.id)}`);
+        }
         showToast('Приём пищи удалён');
       }
     });
@@ -1238,6 +1293,12 @@
       document.getElementById('workout-notes').value = '';
       saveState();
       renderWorkouts();
+      apiRequest('POST', '/api/workouts', { date, ...workoutObj }).then(res => {
+        if (res && res.id) {
+          workoutObj.id = res.id;
+          saveState();
+        }
+      });
       showToast('Тренировка сохранена');
     });
 
@@ -1248,14 +1309,19 @@
       const date = delBtn.dataset.deleteWorkoutDate;
       const idx = Number(delBtn.dataset.deleteWorkoutIdx);
 
+      let removed = null;
       if (idx === -1) {
+        removed = state.workouts[date];
         delete state.workouts[date];
       } else if (Array.isArray(state.workouts[date])) {
-        state.workouts[date].splice(idx, 1);
+        removed = state.workouts[date].splice(idx, 1)[0];
         if (state.workouts[date].length === 0) delete state.workouts[date];
       }
       saveState();
       renderWorkouts();
+      if (removed && removed.id) {
+        apiRequest('DELETE', `/api/workouts/${encodeURIComponent(removed.id)}`);
+      }
       showToast('Тренировка удалена');
     });
 
@@ -1303,6 +1369,7 @@
       saveState();
       renderSleep();
       renderSleepReminder();
+      apiRequest('PUT', `/api/sleep/${encodeURIComponent(date)}`, state.sleep[date]);
       showToast('Запись сна сохранена');
     });
 
@@ -1310,10 +1377,12 @@
       const delBtn = e.target.closest('[data-delete-sleep]');
       if (!delBtn) return;
       if (!confirm('Удалить эту запись сна?')) return;
-      delete state.sleep[delBtn.dataset.deleteSleep];
+      const sleepDate = delBtn.dataset.deleteSleep;
+      delete state.sleep[sleepDate];
       saveState();
       renderSleep();
       renderSleepReminder();
+      apiRequest('DELETE', `/api/sleep/${encodeURIComponent(sleepDate)}`);
       showToast('Запись сна удалена');
     });
     }
@@ -1344,6 +1413,7 @@
 
       saveState();
       renderAll();
+      apiRequest('PUT', '/api/weight', { date, weight: rounded });
       showToast('Вес сохранён');
     });
 
@@ -1355,6 +1425,7 @@
       state.weightLog = state.weightLog.filter(item => item.date !== date);
       saveState();
       renderAll();
+      apiRequest('DELETE', `/api/weight/${encodeURIComponent(date)}`);
       showToast('Запись веса удалена');
     });
 
@@ -1370,9 +1441,11 @@
         return;
       }
       errEl.textContent = '';
-      state.measurements.push({ date: getTodayKey(), waist, hips, chest });
+      const meas = { date: getTodayKey(), waist, hips, chest };
+      state.measurements.push(meas);
       saveState();
       renderProgress();
+      apiRequest('POST', '/api/measurements', meas);
       showToast('Замеры сохранены');
     });
     }
@@ -1398,6 +1471,7 @@
       state.profile = { gender, age, height, weight, targetWeight, activity };
       saveState();
       renderAll();
+      apiRequest('PUT', '/api/profile', state.profile);
       showToast('Профиль и нормы калорий обновлены');
     });
 
@@ -1428,6 +1502,7 @@
           state = normalizeState(parsed);
           saveState();
           renderAll();
+          apiRequest('PUT', '/api/state', state);
           showToast('Данные успешно импортированы');
         } catch {
           showToast('Ошибка: некорректный JSON-файл', 'error');
@@ -1444,6 +1519,7 @@
       state = createDefaultState();
       saveState();
       renderAll();
+      apiRequest('DELETE', '/api/state');
       showToast('Все данные сброшены');
     });
     }
@@ -1456,6 +1532,129 @@
 
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
       btn.addEventListener('click', toggleTheme);
+    });
+
+    document.querySelectorAll('[data-logout-btn]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await apiRequest('POST', '/api/auth/logout');
+        currentUser = null;
+        window.location.replace('auth.html');
+      });
+    });
+  }
+
+  function renderUserCard() {
+    const card = document.getElementById('sidebar-user-card');
+    if (!currentUser) return;
+    if (card) {
+      document.getElementById('current-user-name').textContent = currentUser.name;
+      document.getElementById('current-user-email').textContent = currentUser.email;
+      card.classList.remove('hidden');
+    }
+    document.querySelectorAll('.logout-mobile-btn').forEach(btn => btn.classList.remove('hidden'));
+  }
+
+  function initAuthPage() {
+    applyTheme(getActiveTheme());
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.addEventListener('click', toggleTheme);
+    });
+
+    if (USE_API) {
+      fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(res => (res.ok ? window.location.replace('index.html') : null))
+        .catch(() => {});
+    }
+
+    const tabs = document.querySelectorAll('.auth-tab');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.authMode;
+        tabs.forEach(t => {
+          const isActive = t.dataset.authMode === mode;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', String(isActive));
+        });
+        loginForm.classList.toggle('hidden', mode !== 'login');
+        registerForm.classList.toggle('hidden', mode !== 'register');
+      });
+    });
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) {
+        errEl.textContent = 'Введите email и пароль.';
+        return;
+      }
+      errEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Ошибка входа.';
+          return;
+        }
+        window.location.replace('index.html');
+      } catch {
+        errEl.textContent = 'Сервер недоступен. Запустите node server.js.';
+      }
+    });
+
+    registerForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('register-error');
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirmPass = document.getElementById('reg-password-confirm').value;
+
+      if (name.length < 2) {
+        errEl.textContent = 'Укажите имя (минимум 2 символа).';
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'Укажите корректный email.';
+        return;
+      }
+      if (password.length < 6) {
+        errEl.textContent = 'Пароль должен содержать минимум 6 символов.';
+        return;
+      }
+      if (password !== confirmPass) {
+        errEl.textContent = 'Пароли не совпадают.';
+        return;
+      }
+      errEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Ошибка регистрации.';
+          return;
+        }
+        window.location.replace('index.html');
+      } catch {
+        errEl.textContent = 'Сервер недоступен. Запустите node server.js.';
+      }
     });
   }
 
@@ -1512,15 +1711,38 @@
     state.water[today] = (Number(state.water[today]) || 0) + ml;
     saveState();
     renderAll();
+    apiRequest('PUT', `/api/water/${encodeURIComponent(today)}`, { amount: state.water[today] });
     showToast(`+${ml} мл воды добавлено`);
   }
 
   // ---------- Init ----------
 
-  function init() {
+  async function init() {
     const today = getTodayKey();
     const page = getCurrentPage();
     activeTab = page;
+
+    if (page === 'auth') {
+      initAuthPage();
+      return;
+    }
+
+    if (USE_API) {
+      try {
+        const authRes = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (!authRes.ok) {
+          window.location.replace('auth.html');
+          return;
+        }
+        const authData = await authRes.json();
+        currentUser = authData.user;
+        state = loadState();
+        renderUserCard();
+      } catch {
+        window.location.replace('auth.html');
+        return;
+      }
+    }
 
     if (page === 'nutrition') {
       document.getElementById('meal-time').value = getCurrentTimeInput();
@@ -1539,6 +1761,9 @@
     applyTheme(getActiveTheme());
     bindEvents();
     renderAll();
+    if (USE_API) {
+      await syncFromServer();
+    }
 
     // Check sleep reminder every minute
     setInterval(renderSleepReminder, 60000);
